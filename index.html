@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moxso — Component Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #FFFFFF;
+      color: #0D0D0D;
+      font-size: 17px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    section { scroll-margin-top: 80px; }
+
+    /* NAV */
+    #main-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      height: 64px;
+    }
+    .nav-inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 40px;
+      height: 100%; display: flex; align-items: center; gap: 40px;
+    }
+    .nav-logo { flex-shrink: 0; display: flex; align-items: center; }
+    .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; flex: 1; justify-content: center; }
+    .nav-links li { position: relative; }
+    .nav-link { font-size: 15px; font-weight: 400; color: #3D3C3A; transition: color 200ms ease; display: block; padding: 4px 0; }
+    .nav-link:hover { color: #0D0D0D; }
+    .has-dropdown > .nav-link::after {
+      content: ''; display: inline-block; width: 4px; height: 4px;
+      border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+      transform: rotate(45deg) translateY(-2px); margin-left: 6px; vertical-align: middle;
+      transition: transform 200ms ease;
+    }
+    .has-dropdown:hover > .nav-link::after { transform: rotate(225deg) translateY(2px); }
+    .dropdown {
+      position: absolute; top: calc(100% + 12px); left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      background: #FFFFFF; border: 1px solid rgba(0,0,0,0.08); border-radius: 16px;
+      padding: 8px; min-width: 210px; opacity: 0; pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    }
+    .has-dropdown:hover .dropdown { opacity: 1; pointer-events: all; transform: translateX(-50%) translateY(0); }
+    .dropdown a { display: block; padding: 10px 14px; font-size: 14px; color: #3D3C3A; border-radius: 10px; transition: background 150ms ease; }
+    .dropdown a:hover { background: rgba(0,0,0,0.04); color: #0D0D0D; }
+    .nav-cta { margin-left: auto; flex-shrink: 0; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; margin-left: auto; }
+    .hamburger span { display: block; width: 22px; height: 1.5px; background: #0D0D0D; border-radius: 2px; }
+    .mobile-menu { display: none; position: fixed; inset: 0; background: #FFFFFF; z-index: 999; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-size: 26px; font-weight: 500; color: #0D0D0D; padding: 12px 0; letter-spacing: -0.02em; }
+    .mobile-close { position: absolute; top: 20px; right: 24px; background: none; border: none; font-size: 22px; cursor: pointer; color: #8A8881; }
+    @media (max-width: 768px) {
+      .nav-links { display: none; } .nav-cta { display: none; } .hamburger { display: flex; }
+      .nav-inner { padding: 0 24px; }
+    }
+
+    /* ============================================
+       BUTTON
+       Structure:
+       - .btn-primary = pill container, overflow hidden
+       - ::before = green layer (always full width, z:0)
+       - ::after = purple layer on top of green (wipes left→right on hover, z:1)
+       - .btn-arrow-circle = white circle, absolute, slides right off edge (z:3)
+       - .btn-arrow-icon = arrow SVG, absolute, FIXED in place always (z:4)
+       - .btn-label = text, fixed position (z:4)
+
+       Circle moves. Arrow stays. Text stays.
+    ============================================ */
+    .btn-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 24px 10px 10px;
+      background: transparent;
+      border: none;
+      border-radius: 100px;
+      cursor: pointer;
+      overflow: hidden;
+      text-decoration: none;
+      font-family: 'Roboto', sans-serif;
+      /* min-width prevents button shrinking during animation */
+      min-width: fit-content;
+    }
+
+    /* Layer 0: green — always visible underneath everything */
+    .btn-primary::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: #D7FD82;
+      border-radius: 100px;
+      z-index: 0;
+    }
+
+    /* Purple layer — covers green, wipes away LEFT→RIGHT (same direction as circle) */
+    .btn-primary::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: #8464FF;
+      border-radius: 100px;
+      z-index: 1;
+      clip-path: inset(0 0 0 0 round 100px);
+      transition: clip-path 640ms cubic-bezier(0.76, 0, 0.24, 1);
+    }
+    .btn-primary:hover::after {
+      clip-path: inset(0 0 0 100% round 100px); /* wipes from left to right — purple exits right */
+    }
+
+    /* Layer 2: white circle — moves right and exits, z above purple */
+    .btn-arrow-circle {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%) scale(1);
+      transform-origin: center center;
+      z-index: 2;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.22);
+      pointer-events: none;
+      transition:
+        left 640ms cubic-bezier(0.76, 0, 0.24, 1),
+        transform 640ms cubic-bezier(0.76, 0, 0.24, 1);
+    }
+    .btn-primary:hover .btn-arrow-circle {
+      left: calc(100% + 24px); /* exits right, clipped by overflow:hidden */
+      transform: translateY(-50%) scale(1.5);
+    }
+
+    /* Layer 3: arrow icon — FIXED at left:8px always, never moves */
+    .btn-arrow-icon {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+      /* color shifts white → dark as purple wipes away */
+      color: #FFFFFF;
+      transition: color 640ms cubic-bezier(0.76, 0, 0.24, 1);
+    }
+    .btn-primary:hover .btn-arrow-icon { color: #0D0D0D; }
+
+    /* Label — fixed position, just changes color */
+    .btn-label {
+      position: relative;
+      z-index: 4;
+      font-weight: 500;
+      font-size: 15px;
+      color: #FFFFFF;
+      white-space: nowrap;
+      padding-left: 44px; /* space for the fixed arrow icon on the left */
+      transition: color 640ms cubic-bezier(0.76, 0, 0.24, 1);
+    }
+    .btn-primary:hover .btn-label { color: #0D0D0D; }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 24px; background: transparent;
+      border: 1px solid rgba(0,0,0,0.14); border-radius: 100px;
+      font-family: 'Roboto', sans-serif; font-weight: 500; font-size: 15px;
+      color: #0D0D0D; cursor: pointer; text-decoration: none;
+      transition: border-color 200ms ease, background 200ms ease;
+    }
+    .btn-secondary:hover { border-color: rgba(0,0,0,0.3); background: rgba(0,0,0,0.03); }
+
+    /* TYPE */
+    .highlight { color: #8464FF; }
+    .eyebrow { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #8A8881; margin-bottom: 16px; }
+    .t-h1 { font-size: 56px; font-weight: 500; line-height: 1.1; letter-spacing: -0.02em; }
+    .t-h2 { font-size: 40px; font-weight: 500; line-height: 1.15; letter-spacing: -0.015em; }
+    .t-h3 { font-size: 28px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+    .t-h4 { font-size: 20px; font-weight: 500; line-height: 1.35; }
+    .t-body { font-size: 17px; font-weight: 400; line-height: 1.7; color: #3D3C3A; }
+    .t-small { font-size: 14px; font-weight: 400; line-height: 1.6; color: #8A8881; }
+    .t-stat { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+    @media (max-width: 768px) { .t-h1 { font-size: 36px; } .t-h2 { font-size: 28px; } .t-h3 { font-size: 22px; } }
+
+    /* LAYOUT */
+    .section { width: 100%; padding: 96px 40px; }
+    .section-inner { max-width: 1100px; margin: 0 auto; }
+    .section-rule { display: block; max-width: 1100px; margin: 0 auto; border: none; border-top: 1px solid rgba(0,0,0,0.07); }
+    @media (max-width: 768px) { .section { padding: 64px 24px; } }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; gap: 40px; } }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 900px) { .three-col { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .three-col { grid-template-columns: 1fr; } }
+
+    /* CARDS */
+    .card { background: #FFFFFF; border: 1px solid rgba(0,0,0,0.08); border-radius: 20px; padding: 32px; }
+    .card-hover { transition: transform 250ms ease, box-shadow 250ms ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.08); }
+    .card-dark { background: #0D0D0D; border: none; border-radius: 20px; padding: 32px; }
+    .card-purple { background: #8464FF; border: none; border-radius: 20px; padding: 32px; }
+    .card-subtle { background: #F7F6F3; border: none; border-radius: 20px; padding: 32px; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 500; letter-spacing: 0.04em; padding: 5px 12px; border-radius: 100px; border: 1px solid rgba(0,0,0,0.08); color: #3D3C3A; }
+    .tag-purple { background: #EDE8FF; border-color: #C4B7FF; color: #5038CC; }
+
+    /* IMAGE PLACEHOLDERS */
+    .img-ph {
+      position: relative; border-radius: 16px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; background: #F0EFF0;
+    }
+    .img-ph::after {
+      content: ''; position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+      background-size: 40px 40px; pointer-events: none;
+    }
+    .img-ph-label { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: #8A8881; white-space: nowrap; z-index: 1; }
+    .r-16-9 { aspect-ratio: 16/9; width: 100%; }
+    .r-4-3  { aspect-ratio: 4/3;  width: 100%; }
+    .r-3-2  { aspect-ratio: 3/2;  width: 100%; }
+    .r-1-1  { aspect-ratio: 1/1;  width: 100%; }
+    .r-hero { aspect-ratio: 16/7; width: 100%; border-radius: 24px; }
+    .img-ph-purple { background: #EDE8FF; }
+    .img-ph-purple::after { background-image: linear-gradient(rgba(132,100,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(132,100,255,0.08) 1px, transparent 1px); background-size: 40px 40px; }
+    .img-ph-dark { background: #1A1A1A; }
+    .img-ph-dark .img-ph-label { color: rgba(255,255,255,0.3); }
+    .img-ph-dark::after { background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 40px 40px; }
+    .img-ph-video { background: #0D0D0D; cursor: pointer; }
+    .img-ph-video .img-ph-label { color: rgba(255,255,255,0.3); }
+    .img-ph-video::after { background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 40px 40px; }
+    .play-icon { position: relative; z-index: 1; width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; color: white; transition: background 200ms ease, transform 200ms ease; }
+    .img-ph-video:hover .play-icon { background: rgba(255,255,255,0.18); transform: scale(1.06); }
+
+    /* SHOWCASE LABELS */
+    .showcase-label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #8A8881; border-bottom: 1px solid rgba(0,0,0,0.08); padding-bottom: 12px; margin-bottom: 48px; }
+
+    /* FOOTER */
+    footer { background: #0D0D0D; padding: 80px 40px 48px; }
+    .footer-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 48px; align-items: start; padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .footer-tagline { font-size: 14px; color: rgba(255,255,255,0.35); line-height: 1.6; margin-top: 10px; }
+    .footer-col { display: flex; flex-direction: column; gap: 4px; }
+    .footer-col-label { font-size: 11px; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 12px; }
+    .footer-col a { font-size: 14px; color: rgba(255,255,255,0.5); padding: 4px 0; transition: color 200ms ease; }
+    .footer-col a:hover { color: #FFFFFF; }
+    .footer-socials { display: flex; flex-direction: column; gap: 16px; align-items: flex-end; }
+    .footer-socials a { color: rgba(255,255,255,0.35); transition: color 200ms ease; display: flex; }
+    .footer-socials a:hover { color: #FFFFFF; }
+    .footer-bottom { max-width: 1100px; margin: 32px auto 0; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: rgba(255,255,255,0.22); }
+    @media (max-width: 768px) { .footer-inner { grid-template-columns: 1fr 1fr; } footer { padding: 64px 24px 40px; } }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="#">
+      <!-- MOXSO LOGO SVG — gradient icon + black wordmark -->
+      <svg height="22" viewBox="0 0 2263 411" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M1121.36 346.484C1134.32 346.484 1144.31 342.885 1151.33 335.686C1158.35 328.487 1161.86 318.228 1161.86 304.91V182.346C1161.86 144.551 1154.48 116.565 1139.72 98.3871C1124.96 80.2095 1102.47 71.1207 1072.23 71.1207C1053.15 71.1207 1035.78 75.5301 1020.13 84.349C1004.47 93.1678 992.5 105.496 984.221 121.334C977.382 104.416 967.393 91.818 954.255 83.5391C941.116 75.2602 925.189 71.1207 906.471 71.1207C888.113 71.1207 872.006 74.9902 858.147 82.7292C844.289 90.4682 833.401 101.177 825.482 114.855V113.235C825.482 85.8788 812.163 72.2006 785.527 72.2006C758.891 72.2006 745.572 85.8788 745.572 113.235V304.91C745.572 332.626 759.25 346.484 786.607 346.484C813.603 346.484 827.101 332.626 827.101 304.91V196.384C827.101 176.587 831.421 161.289 840.06 150.49C848.699 139.692 860.757 134.292 876.235 134.292C889.193 134.292 898.552 138.342 904.311 146.441C910.071 154.54 912.95 167.408 912.95 185.046V304.91C912.95 318.228 916.55 328.487 923.749 335.686C930.948 342.885 941.026 346.484 953.985 346.484C980.981 346.484 994.479 332.626 994.479 304.91V196.384C994.479 176.587 998.799 161.289 1007.44 150.49C1016.08 139.692 1028.13 134.292 1043.61 134.292C1056.93 134.292 1066.38 138.342 1071.96 146.441C1077.54 154.54 1080.33 167.408 1080.33 185.046V304.91C1080.33 332.626 1094.01 346.484 1121.36 346.484ZM1325.51 347.564C1353.94 347.564 1378.69 341.895 1399.75 330.556C1420.8 319.218 1437.18 303.2 1448.88 282.503C1460.58 261.806 1466.43 237.239 1466.43 208.803C1466.43 180.726 1460.58 156.339 1448.88 135.642C1437.18 114.945 1420.8 99.017 1399.75 87.8585C1378.69 76.7 1353.94 71.1207 1325.51 71.1207C1297.07 71.1207 1272.32 76.7 1251.27 87.8585C1230.21 99.017 1213.92 114.945 1202.4 135.642C1190.88 156.339 1185.13 180.726 1185.13 208.803C1185.13 237.239 1190.88 261.806 1202.4 282.503C1213.92 303.2 1230.21 319.218 1251.27 330.556C1272.32 341.895 1297.07 347.564 1325.51 347.564ZM1283.38 267.651C1294.18 280.249 1308.22 286.548 1325.49 286.548C1342.77 286.548 1356.9 280.249 1367.88 267.651C1378.86 255.052 1384.35 235.435 1384.35 208.798C1384.35 182.522 1378.86 163.174 1367.88 150.756C1356.9 138.338 1342.77 132.129 1325.49 132.129C1308.22 132.129 1294.18 138.338 1283.38 150.756C1272.58 163.174 1267.18 182.522 1267.18 208.798C1267.18 235.435 1272.58 255.052 1283.38 267.651ZM1693.78 345.405C1703.86 345.405 1712.05 342.616 1718.35 337.036C1724.65 331.457 1727.98 324.348 1728.34 315.709C1728.7 307.07 1725.1 298.251 1717.54 289.253L1648.43 205.024L1711.06 128.354C1718.62 119.355 1722.31 110.536 1722.13 101.897C1721.95 93.2585 1718.8 86.1495 1712.68 80.5702C1706.56 74.9909 1698.46 72.2013 1688.38 72.2013C1678.66 72.2013 1670.56 73.8211 1664.08 77.0607C1657.6 80.3002 1651.49 85.6995 1645.73 93.2585L1601.99 149.411L1558.8 93.2585C1553.04 85.6995 1546.92 80.3002 1540.44 77.0607C1533.96 73.8211 1525.86 72.2013 1516.14 72.2013C1506.06 72.2013 1497.97 74.901 1491.85 80.3002C1485.73 85.6995 1482.49 92.7186 1482.13 101.357C1481.77 109.996 1485.37 118.995 1492.93 128.354L1555.56 205.024L1486.99 289.253C1479.79 298.251 1476.28 307.07 1476.46 315.709C1476.64 324.348 1479.79 331.457 1485.91 337.036C1492.03 342.616 1500.13 345.405 1510.2 345.405C1519.92 345.405 1527.93 343.605 1534.23 340.006C1540.53 336.406 1546.56 331.187 1552.32 324.348L1601.99 261.716L1651.13 324.348C1656.88 331.547 1663.09 336.856 1669.75 340.276C1676.41 343.695 1684.42 345.405 1693.78 345.405ZM1941.65 324.347C1920.05 339.825 1891.62 347.564 1856.34 347.564C1840.5 347.564 1824.22 346.124 1807.48 343.245C1790.74 340.365 1775.53 335.506 1761.85 328.667C1752.86 323.987 1747.01 318.048 1744.31 310.849C1741.61 303.65 1741.52 296.631 1744.04 289.792C1746.56 282.953 1751.06 277.823 1757.54 274.404C1764.01 270.984 1771.57 271.074 1780.21 274.674C1794.97 280.793 1808.56 285.112 1820.98 287.632C1833.4 290.152 1845.36 291.412 1856.88 291.412C1872 291.412 1883.16 288.982 1890.36 284.123C1897.56 279.263 1901.16 272.874 1901.16 264.955C1901.16 252.357 1891.98 244.438 1873.62 241.198L1816.93 230.94C1794.25 226.98 1776.97 218.881 1765.09 206.643C1753.22 194.404 1747.28 178.387 1747.28 158.589C1747.28 140.592 1752.32 125.114 1762.39 112.155C1772.47 99.197 1786.33 89.1184 1803.97 81.9193C1821.61 74.7203 1841.94 71.1207 1864.98 71.1207C1896.66 71.1207 1924.73 77.2399 1949.21 89.4783C1957.49 93.4378 1962.62 99.017 1964.6 106.216C1966.58 113.415 1966.13 120.434 1963.25 127.273C1960.37 134.112 1955.69 139.242 1949.21 142.661C1942.73 146.081 1934.99 145.811 1925.99 141.851C1914.11 136.452 1903.32 132.583 1893.6 130.243C1883.88 127.903 1874.7 126.733 1866.06 126.733C1849.86 126.733 1838.16 129.343 1830.97 134.562C1823.77 139.782 1820.17 146.351 1820.17 154.27C1820.17 166.868 1828.63 174.787 1845.54 178.027L1902.24 188.285C1925.63 192.245 1943.45 200.074 1955.69 211.772C1967.93 223.471 1974.05 239.399 1974.05 259.556C1974.05 287.272 1963.25 308.869 1941.65 324.347ZM2121.5 347.564C2149.94 347.564 2174.68 341.895 2195.74 330.556C2216.8 319.218 2233.17 303.2 2244.87 282.503C2256.57 261.806 2262.42 237.239 2262.42 208.803C2262.42 180.726 2256.57 156.339 2244.87 135.642C2233.17 114.945 2216.8 99.017 2195.74 87.8585C2174.68 76.7 2149.94 71.1207 2121.5 71.1207C2093.06 71.1207 2068.32 76.7 2047.26 87.8585C2026.2 99.017 2009.91 114.945 1998.4 135.642C1986.88 156.339 1981.12 180.726 1981.12 208.803C1981.12 237.239 1986.88 261.806 1998.4 282.503C2009.91 303.2 2026.2 319.218 2047.26 330.556C2068.32 341.895 2093.06 347.564 2121.5 347.564ZM2079.39 267.651C2090.19 280.249 2104.23 286.548 2121.51 286.548C2138.78 286.548 2152.91 280.249 2163.89 267.651C2174.87 255.052 2180.36 235.435 2180.36 208.798C2180.36 182.522 2174.87 163.174 2163.89 150.756C2152.91 138.338 2138.78 132.129 2121.51 132.129C2104.23 132.129 2090.19 138.338 2079.39 150.756C2068.59 163.174 2063.19 182.522 2063.19 208.798C2063.19 235.435 2068.59 255.052 2079.39 267.651Z" fill="#0D0D0D"/>
+        <mask id="nm0" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="387" height="411"><path fill-rule="evenodd" clip-rule="evenodd" d="M0.014672 204.344C0.554601 171.775 -0.0557535 137.889 2.4913 105.482C5.43743 67.9859 15.4525 31.8341 50.5772 11.5545C85.7049 -8.72508 122.018 0.676719 155.963 16.8746C185.301 30.8716 214.343 48.346 242.818 64.1624L243.831 64.7228L244.822 65.3185C251.501 69.324 258.277 73.3089 265.09 77.3055C243.408 90.029 221.365 102.885 200.98 116.893C197.775 119.094 194.624 121.354 191.546 123.681C180.233 117.348 168.93 110.989 157.6 104.686C146.183 98.351 134.612 91.9569 122.825 86.3346C115.991 83.0775 96.6942 73.8018 89.0618 78.2064C81.4294 82.6109 79.8126 103.962 79.2199 111.512C78.1987 124.535 77.9493 137.748 77.7262 150.806C77.4152 169.076 77.2743 187.348 76.9721 205.389C77.2743 223.658 77.4152 241.931 77.7262 260.2C77.9493 273.259 78.1987 286.475 79.2199 299.495C79.8126 307.039 81.4294 328.393 89.0618 332.8C96.6942 337.208 115.994 327.932 122.825 324.669C134.612 319.047 146.183 312.653 157.6 306.317C173.578 297.453 189.471 288.438 205.246 279.676C220.919 270.28 236.671 261.025 252.337 251.62C263.532 244.898 274.853 238.075 285.619 230.678C291.858 226.39 309.54 214.315 309.54 205.5C309.54 196.686 291.858 184.61 285.619 180.323C278.938 175.734 272.045 171.362 265.093 167.098C269.339 164.492 273.603 161.931 277.849 159.383C293.513 149.979 309.268 140.721 324.741 131.439C329.38 128.863 334.01 126.275 338.638 123.681C365.356 143.866 386.504 169.143 386.504 205.5C386.504 246.06 360.203 272.81 329.204 294.107C302.413 312.515 272.761 328.93 244.825 345.682L243.834 346.275L242.821 346.839C214.346 362.658 185.304 380.129 155.966 394.126C122.021 410.321 85.7078 419.726 50.5802 399.446C15.4555 379.167 5.44037 343.015 2.49424 305.519C-0.0528189 273.115 0.557535 239.225 0.0176064 206.657L0 205.497L0.014672 204.344Z" fill="white"/></mask>
+        <g mask="url(#nm0)"><rect x="-0.0556641" y="-8.737" width="386.557" height="428.454" fill="url(#ng0)"/></g>
+        <mask id="nm1" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="143" y="0" width="388" height="412"><path fill-rule="evenodd" clip-rule="evenodd" d="M530.171 204.345C529.631 171.776 530.244 137.89 527.697 105.482C524.751 67.9865 514.736 31.8348 479.608 11.5552C444.483 -8.72441 408.17 0.67739 374.222 16.8753C344.884 30.8723 315.843 48.3466 287.367 64.163L286.355 64.7235L285.363 65.3192C257.425 82.0687 227.776 98.4867 200.984 116.894C169.986 138.192 143.685 164.942 143.685 205.501C143.685 241.858 164.83 267.126 191.55 287.321C196.125 284.756 200.694 282.206 205.248 279.674C220.921 270.278 236.673 261.023 252.339 251.618C256.585 249.068 260.849 246.506 265.095 243.901C258.147 239.637 251.251 235.268 244.569 230.675C238.331 226.388 220.648 214.313 220.648 205.498C220.648 196.683 238.331 184.608 244.569 180.321C255.332 172.923 266.653 166.101 277.851 159.381C293.515 149.976 309.27 140.718 324.743 131.437C340.714 122.563 356.61 113.549 372.588 104.684C384.006 98.3487 395.576 91.9547 407.363 86.3324C414.198 83.0752 433.494 73.7996 441.127 78.2041C448.759 82.6086 450.376 103.959 450.969 111.509C451.99 124.532 452.239 137.746 452.462 150.804C452.773 169.074 452.914 187.346 453.216 205.387C452.914 223.656 452.773 241.929 452.462 260.198C452.239 273.256 451.99 286.473 450.969 299.493C450.373 307.037 448.759 328.391 441.127 332.798C433.494 337.206 414.195 327.93 407.363 324.667C395.576 319.045 384.006 312.651 372.588 306.315C361.223 300.003 349.905 293.627 338.643 287.321C335.562 289.648 332.41 291.907 329.209 294.108C308.823 308.117 286.78 320.97 265.098 333.696C271.912 337.693 278.687 341.681 285.366 345.683L286.358 346.276L287.37 346.839C315.846 362.658 344.887 380.13 374.225 394.127C408.17 410.322 444.483 419.727 479.611 399.447C514.739 379.167 524.754 343.016 527.7 305.52C530.247 273.115 529.637 239.226 530.174 206.657L530.191 205.498L530.171 204.345Z" fill="white"/></mask>
+        <g mask="url(#nm1)"><rect x="143.699" y="-8.73669" width="386.557" height="428.454" fill="url(#ng1)"/></g>
+        <defs>
+          <linearGradient id="ng0" x1="400.464" y1="459.917" x2="400.464" y2="0.508672" gradientUnits="userSpaceOnUse"><stop stop-color="#0287D0"/><stop offset="0.45" stop-color="#8A5FEE"/><stop offset="1" stop-color="#E05EC8"/></linearGradient>
+          <linearGradient id="ng1" x1="545.187" y1="461.766" x2="545.187" y2="0.215248" gradientUnits="userSpaceOnUse"><stop stop-color="#BE43CC"/><stop offset="0.49" stop-color="#FF5496"/><stop offset="1" stop-color="#FFBB33"/></linearGradient>
+        </defs>
+      </svg>
+    </a>
+
+    <ul class="nav-links" id="nav-links">
+      <li class="has-dropdown">
+        <a class="nav-link" href="#">Product</a>
+        <div class="dropdown">
+          <a href="#buttons">Phishing Simulations</a>
+          <a href="#typography">Adaptive Training</a>
+          <a href="#cards">Risk Intelligence</a>
+        </div>
+      </li>
+    </ul>
+
+    <a href="#" class="btn-primary nav-cta">
+      <span class="btn-arrow-circle"></span>
+      <span class="btn-arrow-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="btn-label">Request a demo</span>
+    </a>
+
+    <button class="hamburger" id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <button class="mobile-close" id="mobile-close">✕</button>
+</div>
+
+<!-- HERO -->
+<style>
+  .hero-wrap {
+    padding: 148px 40px 96px;
+  }
+  .hero-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+  .hero-visual {
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 4/5;
+    width: 100%;
+  }
+  .hero-visual iframe {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 100%; height: 100%;
+    transform: translate(-50%, -50%);
+    border: none;
+  }
+
+  @media (max-width: 768px) {
+    .hero-wrap {
+      padding: 100px 0 0;
+    }
+    .hero-inner {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .hero-text {
+      text-align: center;
+      padding: 0 24px;
+    }
+    .hero-text .eyebrow {
+      text-align: center;
+    }
+    .hero-text-buttons {
+      justify-content: center;
+    }
+    .hero-visual {
+      border-radius: 0;
+      aspect-ratio: 4/3;
+      width: 100%;
+    }
+  }
+</style>
+
+<div class="hero-wrap">
+  <div class="hero-inner">
+    <!-- Left: text -->
+    <div class="hero-text">
+      <div class="eyebrow">Component showcase · Moxso Design System</div>
+      <h1 class="t-h1" style="margin-bottom:24px;">Every component,<br>every rule, <span class="highlight">tested.</span></h1>
+      <p class="t-body" style="margin-bottom:40px;">This page is a living reference for the Moxso design system — buttons, typography, cards, image placeholders, nav, and footer.</p>
+      <div class="hero-text-buttons" style="display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
+        <a href="#buttons" class="btn-primary">
+          <span class="btn-arrow-circle"></span>
+          <span class="btn-arrow-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="btn-label">See components</span>
+        </a>
+        <a href="#typography" class="btn-secondary">Type system</a>
+      </div>
+    </div>
+
+    <!-- Right: video -->
+    <div class="hero-visual">
+      <iframe
+        src="https://player.vimeo.com/video/1133819863?autoplay=1&loop=1&muted=1&background=1&controls=0&title=0&byline=0&portrait=0"
+        allow="autoplay; fullscreen; picture-in-picture"
+        allowfullscreen
+        title="Moxso"
+      ></iframe>
+    </div>
+  </div>
+</div>
+
+<hr class="section-rule">
+
+<!-- SECTION 1: BUTTONS -->
+<section class="section" id="buttons" data-nav-label="Buttons">
+  <div class="section-inner">
+    <div class="showcase-label">01 — Buttons</div>
+    <div style="display:flex; flex-wrap:wrap; gap:24px; align-items:center; margin-bottom:48px;">
+      <a href="#" class="btn-primary">
+        <span class="btn-arrow-circle"></span><span class="btn-arrow-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="btn-label">Request a demo</span>
+      </a>
+      <a href="#" class="btn-primary">
+        <span class="btn-arrow-circle"></span><span class="btn-arrow-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="btn-label">Get started</span>
+      </a>
+      <a href="#" class="btn-secondary">Learn more</a>
+      <a href="#" class="btn-secondary">View pricing</a>
+    </div>
+    <div style="background:#0D0D0D; border-radius:24px; padding:48px; display:flex; gap:24px; align-items:center; flex-wrap:wrap;">
+      <p style="color:rgba(255,255,255,0.35); font-size:13px; flex:1; min-width:160px;">Button on dark background</p>
+      <a href="#" class="btn-primary">
+        <span class="btn-arrow-circle"></span><span class="btn-arrow-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="btn-label">Request a demo</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<hr class="section-rule">
+
+<!-- SECTION 2: TYPOGRAPHY -->
+<section class="section" id="typography" data-nav-label="Typography">
+  <div class="section-inner">
+    <div class="showcase-label">02 — Typography</div>
+    <div style="display:flex; flex-direction:column; gap:40px;">
+      <div style="border-left:2px solid rgba(0,0,0,0.07); padding-left:24px;">
+        <p style="font-size:11px;color:#8A8881;margin-bottom:10px;">H1 · 56px · Roboto 500</p>
+        <h1 class="t-h1">Human risk is <span class="highlight">structurally</span> undermanaged.</h1>
+      </div>
+      <div style="border-left:2px solid rgba(0,0,0,0.07); padding-left:24px;">
+        <p style="font-size:11px;color:#8A8881;margin-bottom:10px;">H2 · 40px · Roboto 500</p>
+        <h2 class="t-h2">Every action <span class="highlight">tells a story.</span></h2>
+      </div>
+      <div style="border-left:2px solid rgba(0,0,0,0.07); padding-left:24px;">
+        <p style="font-size:11px;color:#8A8881;margin-bottom:10px;">H3 · 28px · Roboto 500</p>
+        <h3 class="t-h3">Know your real exposure.</h3>
+      </div>
+      <div style="border-left:2px solid rgba(0,0,0,0.07); padding-left:24px;">
+        <p style="font-size:11px;color:#8A8881;margin-bottom:10px;">Body · 17px · Roboto 400</p>
+        <p class="t-body" style="max-width:580px;">Moxso translates human behaviour into measurable signals, so you can demonstrate control over time. The signals surface early risk indicators and trigger action before breaches make it to the agenda.</p>
+      </div>
+      <div style="border-left:2px solid rgba(0,0,0,0.07); padding-left:24px;">
+        <p style="font-size:11px;color:#8A8881;margin-bottom:10px;">Stat · Roboto 800 · 1–2 words max</p>
+        <div style="display:flex; gap:64px; flex-wrap:wrap;">
+          <div><div class="t-stat">47<span style="font-size:32px;">%</span></div><div style="font-size:13px;color:#8A8881;margin-top:4px;">reduction in repeat risk</div></div>
+          <div><div class="t-stat">3×</div><div style="font-size:13px;color:#8A8881;margin-top:4px;">faster incident response</div></div>
+          <div><div class="t-stat">98<span style="font-size:32px;">%</span></div><div style="font-size:13px;color:#8A8881;margin-top:4px;">customer retention rate</div></div>
+        </div>
+      </div>
+      <div style="border-left:2px solid rgba(0,0,0,0.07); padding-left:24px;">
+        <p style="font-size:11px;color:#8A8881;margin-bottom:10px;">Tags / Labels</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="tag">Phishing Simulations</span>
+          <span class="tag">Adaptive Training</span>
+          <span class="tag tag-purple">New</span>
+          <span class="eyebrow" style="margin:0;">Eyebrow label</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-rule">
+
+<!-- SECTION 3: CARDS -->
+<section class="section" id="cards" data-nav-label="Cards">
+  <div class="section-inner">
+    <div class="showcase-label">03 — Cards</div>
+    <div class="three-col" style="margin-bottom:24px;">
+      <div class="card card-hover">
+        <span class="tag" style="margin-bottom:20px;display:inline-block;">Phishing Simulations</span>
+        <h4 class="t-h4" style="margin-bottom:10px;">Simulate real attack surfaces</h4>
+        <p class="t-body" style="font-size:15px;">Go beyond basic email phishing. Build simulations tailored to your organisation's actual threat landscape.</p>
+      </div>
+      <div class="card card-hover">
+        <span class="tag" style="margin-bottom:20px;display:inline-block;">Adaptive Training</span>
+        <h4 class="t-h4" style="margin-bottom:10px;">Training that moves with risk</h4>
+        <p class="t-body" style="font-size:15px;">High-risk users get more pressure. Low-risk users aren't overtrained. Intensity scales automatically.</p>
+      </div>
+      <div class="card card-hover">
+        <span class="tag" style="margin-bottom:20px;display:inline-block;">Risk Intelligence</span>
+        <h4 class="t-h4" style="margin-bottom:10px;">Know where exposure concentrates</h4>
+        <p class="t-body" style="font-size:15px;">Risk profiles surface where vulnerability is highest — across individuals, teams, and functions.</p>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card-dark" style="min-height:200px;display:flex;flex-direction:column;gap:14px;">
+        <span class="tag" style="background:rgba(255,255,255,0.08);border-color:transparent;color:rgba(255,255,255,0.45);width:fit-content;">Dark card</span>
+        <h3 class="t-h3" style="color:white;">From static awareness to human intelligence.</h3>
+        <p style="font-size:15px;color:rgba(255,255,255,0.45);margin-top:auto;">For contrast sections, pull quotes, featured content.</p>
+      </div>
+      <div class="card-purple" style="min-height:200px;display:flex;flex-direction:column;gap:14px;">
+        <span class="tag" style="background:rgba(255,255,255,0.15);border-color:transparent;color:rgba(255,255,255,0.7);width:fit-content;">Purple card</span>
+        <h3 class="t-h3" style="color:white;">White text only on purple backgrounds.</h3>
+        <p style="font-size:15px;color:rgba(255,255,255,0.65);margin-top:auto;">Only when entire section or card uses #8464FF.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-rule">
+
+<!-- SECTION 4: IMAGES -->
+<section class="section" id="images" data-nav-label="Images">
+  <div class="section-inner">
+    <div class="showcase-label">04 — Image & media placeholders</div>
+
+    <div class="two-col" style="margin-bottom:48px;">
+      <div>
+        <div class="eyebrow" style="margin-bottom:16px;">UI screenshot · dark · 16:9<br><span style="text-transform:none;letter-spacing:0;font-size:11px;color:#8A8881;">→ Figma node 1021-10</span></div>
+        <div class="img-ph img-ph-dark r-16-9"><span class="img-ph-label">node 1021-10</span></div>
+      </div>
+      <div>
+        <div class="eyebrow" style="margin-bottom:16px;">3D render · purple · 4:3<br><span style="text-transform:none;letter-spacing:0;font-size:11px;color:#8A8881;">→ Figma node 1021-9</span></div>
+        <div class="img-ph img-ph-purple r-4-3"><span class="img-ph-label">node 1021-9</span></div>
+      </div>
+    </div>
+
+    <div class="eyebrow" style="margin-bottom:16px;">Hero · 16:7 · full width<br><span style="text-transform:none;letter-spacing:0;font-size:11px;color:#8A8881;">→ Figma node 1021-14</span></div>
+    <div class="img-ph img-ph-purple r-hero" style="margin-bottom:48px;"><span class="img-ph-label">node 1021-14 · Hero · 16:7</span></div>
+
+    <div class="eyebrow" style="margin-bottom:16px;">Video / looping animation · 16:9</div>
+    <div class="img-ph img-ph-video r-16-9">
+      <div class="play-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+      <span class="img-ph-label">Video placeholder</span>
+    </div>
+
+    <p class="t-small" style="margin-top:16px;">Grey grid = photography · Purple grid = 3D render or icon · Dark grid = UI screenshot · Dark + play = video</p>
+  </div>
+</section>
+
+<hr class="section-rule">
+
+<!-- SECTION 5: LAYOUTS -->
+<section class="section" id="layouts" data-nav-label="Layouts">
+  <div class="section-inner">
+    <div class="showcase-label">05 — Layout patterns</div>
+    <div class="two-col" style="margin-bottom:80px;">
+      <div>
+        <div class="eyebrow">Text + Image</div>
+        <h2 class="t-h2" style="margin-bottom:16px;">Reduce risk <span class="highlight">efficiently.</span></h2>
+        <p class="t-body" style="margin-bottom:32px;">System-driven actions that continuously calibrate protection based on real behaviour.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="#" class="btn-primary">
+            <span class="btn-arrow-circle"></span><span class="btn-arrow-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="btn-label">See how it works</span>
+          </a>
+          <a href="#" class="btn-secondary">Learn more</a>
+        </div>
+      </div>
+      <div class="img-ph img-ph-purple r-4-3"><span class="img-ph-label">3D render · 4:3</span></div>
+    </div>
+    <div class="two-col">
+      <div class="img-ph img-ph-dark r-4-3"><span class="img-ph-label">UI screenshot · 4:3</span></div>
+      <div>
+        <div class="eyebrow">Image + Text (reversed)</div>
+        <h2 class="t-h2" style="margin-bottom:16px;">Every action <span class="highlight">tells a story.</span></h2>
+        <p class="t-body">Moxso translates human behaviour into measurable signals, so you can demonstrate control over time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <!-- Logo white version for dark footer -->
+      <svg height="20" viewBox="0 0 2263 411" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M1121.36 346.484C1134.32 346.484 1144.31 342.885 1151.33 335.686C1158.35 328.487 1161.86 318.228 1161.86 304.91V182.346C1161.86 144.551 1154.48 116.565 1139.72 98.3871C1124.96 80.2095 1102.47 71.1207 1072.23 71.1207C1053.15 71.1207 1035.78 75.5301 1020.13 84.349C1004.47 93.1678 992.5 105.496 984.221 121.334C977.382 104.416 967.393 91.818 954.255 83.5391C941.116 75.2602 925.189 71.1207 906.471 71.1207C888.113 71.1207 872.006 74.9902 858.147 82.7292C844.289 90.4682 833.401 101.177 825.482 114.855V113.235C825.482 85.8788 812.163 72.2006 785.527 72.2006C758.891 72.2006 745.572 85.8788 745.572 113.235V304.91C745.572 332.626 759.25 346.484 786.607 346.484C813.603 346.484 827.101 332.626 827.101 304.91V196.384C827.101 176.587 831.421 161.289 840.06 150.49C848.699 139.692 860.757 134.292 876.235 134.292C889.193 134.292 898.552 138.342 904.311 146.441C910.071 154.54 912.95 167.408 912.95 185.046V304.91C912.95 318.228 916.55 328.487 923.749 335.686C930.948 342.885 941.026 346.484 953.985 346.484C980.981 346.484 994.479 332.626 994.479 304.91V196.384C994.479 176.587 998.799 161.289 1007.44 150.49C1016.08 139.692 1028.13 134.292 1043.61 134.292C1056.93 134.292 1066.38 138.342 1071.96 146.441C1077.54 154.54 1080.33 167.408 1080.33 185.046V304.91C1080.33 332.626 1094.01 346.484 1121.36 346.484ZM1325.51 347.564C1353.94 347.564 1378.69 341.895 1399.75 330.556C1420.8 319.218 1437.18 303.2 1448.88 282.503C1460.58 261.806 1466.43 237.239 1466.43 208.803C1466.43 180.726 1460.58 156.339 1448.88 135.642C1437.18 114.945 1420.8 99.017 1399.75 87.8585C1378.69 76.7 1353.94 71.1207 1325.51 71.1207C1297.07 71.1207 1272.32 76.7 1251.27 87.8585C1230.21 99.017 1213.92 114.945 1202.4 135.642C1190.88 156.339 1185.13 180.726 1185.13 208.803C1185.13 237.239 1190.88 261.806 1202.4 282.503C1213.92 303.2 1230.21 319.218 1251.27 330.556C1272.32 341.895 1297.07 347.564 1325.51 347.564ZM1283.38 267.651C1294.18 280.249 1308.22 286.548 1325.49 286.548C1342.77 286.548 1356.9 280.249 1367.88 267.651C1378.86 255.052 1384.35 235.435 1384.35 208.798C1384.35 182.522 1378.86 163.174 1367.88 150.756C1356.9 138.338 1342.77 132.129 1325.49 132.129C1308.22 132.129 1294.18 138.338 1283.38 150.756C1272.58 163.174 1267.18 182.522 1267.18 208.798C1267.18 235.435 1272.58 255.052 1283.38 267.651ZM1693.78 345.405C1703.86 345.405 1712.05 342.616 1718.35 337.036C1724.65 331.457 1727.98 324.348 1728.34 315.709C1728.7 307.07 1725.1 298.251 1717.54 289.253L1648.43 205.024L1711.06 128.354C1718.62 119.355 1722.31 110.536 1722.13 101.897C1721.95 93.2585 1718.8 86.1495 1712.68 80.5702C1706.56 74.9909 1698.46 72.2013 1688.38 72.2013C1678.66 72.2013 1670.56 73.8211 1664.08 77.0607C1657.6 80.3002 1651.49 85.6995 1645.73 93.2585L1601.99 149.411L1558.8 93.2585C1553.04 85.6995 1546.92 80.3002 1540.44 77.0607C1533.96 73.8211 1525.86 72.2013 1516.14 72.2013C1506.06 72.2013 1497.97 74.901 1491.85 80.3002C1485.73 85.6995 1482.49 92.7186 1482.13 101.357C1481.77 109.996 1485.37 118.995 1492.93 128.354L1555.56 205.024L1486.99 289.253C1479.79 298.251 1476.28 307.07 1476.46 315.709C1476.64 324.348 1479.79 331.457 1485.91 337.036C1492.03 342.616 1500.13 345.405 1510.2 345.405C1519.92 345.405 1527.93 343.605 1534.23 340.006C1540.53 336.406 1546.56 331.187 1552.32 324.348L1601.99 261.716L1651.13 324.348C1656.88 331.547 1663.09 336.856 1669.75 340.276C1676.41 343.695 1684.42 345.405 1693.78 345.405ZM1941.65 324.347C1920.05 339.825 1891.62 347.564 1856.34 347.564C1840.5 347.564 1824.22 346.124 1807.48 343.245C1790.74 340.365 1775.53 335.506 1761.85 328.667C1752.86 323.987 1747.01 318.048 1744.31 310.849C1741.61 303.65 1741.52 296.631 1744.04 289.792C1746.56 282.953 1751.06 277.823 1757.54 274.404C1764.01 270.984 1771.57 271.074 1780.21 274.674C1794.97 280.793 1808.56 285.112 1820.98 287.632C1833.4 290.152 1845.36 291.412 1856.88 291.412C1872 291.412 1883.16 288.982 1890.36 284.123C1897.56 279.263 1901.16 272.874 1901.16 264.955C1901.16 252.357 1891.98 244.438 1873.62 241.198L1816.93 230.94C1794.25 226.98 1776.97 218.881 1765.09 206.643C1753.22 194.404 1747.28 178.387 1747.28 158.589C1747.28 140.592 1752.32 125.114 1762.39 112.155C1772.47 99.197 1786.33 89.1184 1803.97 81.9193C1821.61 74.7203 1841.94 71.1207 1864.98 71.1207C1896.66 71.1207 1924.73 77.2399 1949.21 89.4783C1957.49 93.4378 1962.62 99.017 1964.6 106.216C1966.58 113.415 1966.13 120.434 1963.25 127.273C1960.37 134.112 1955.69 139.242 1949.21 142.661C1942.73 146.081 1934.99 145.811 1925.99 141.851C1914.11 136.452 1903.32 132.583 1893.6 130.243C1883.88 127.903 1874.7 126.733 1866.06 126.733C1849.86 126.733 1838.16 129.343 1830.97 134.562C1823.77 139.782 1820.17 146.351 1820.17 154.27C1820.17 166.868 1828.63 174.787 1845.54 178.027L1902.24 188.285C1925.63 192.245 1943.45 200.074 1955.69 211.772C1967.93 223.471 1974.05 239.399 1974.05 259.556C1974.05 287.272 1963.25 308.869 1941.65 324.347ZM2121.5 347.564C2149.94 347.564 2174.68 341.895 2195.74 330.556C2216.8 319.218 2233.17 303.2 2244.87 282.503C2256.57 261.806 2262.42 237.239 2262.42 208.803C2262.42 180.726 2256.57 156.339 2244.87 135.642C2233.17 114.945 2216.8 99.017 2195.74 87.8585C2174.68 76.7 2149.94 71.1207 2121.5 71.1207C2093.06 71.1207 2068.32 76.7 2047.26 87.8585C2026.2 99.017 2009.91 114.945 1998.4 135.642C1986.88 156.339 1981.12 180.726 1981.12 208.803C1981.12 237.239 1986.88 261.806 1998.4 282.503C2009.91 303.2 2026.2 319.218 2047.26 330.556C2068.32 341.895 2093.06 347.564 2121.5 347.564ZM2079.39 267.651C2090.19 280.249 2104.23 286.548 2121.51 286.548C2138.78 286.548 2152.91 280.249 2163.89 267.651C2174.87 255.052 2180.36 235.435 2180.36 208.798C2180.36 182.522 2174.87 163.174 2163.89 150.756C2152.91 138.338 2138.78 132.129 2121.51 132.129C2104.23 132.129 2090.19 138.338 2079.39 150.756C2068.59 163.174 2063.19 182.522 2063.19 208.798C2063.19 235.435 2068.59 255.052 2079.39 267.651Z" fill="white"/>
+        <mask id="fm0" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="387" height="411"><path fill-rule="evenodd" clip-rule="evenodd" d="M0.014672 204.344C0.554601 171.775 -0.0557535 137.889 2.4913 105.482C5.43743 67.9859 15.4525 31.8341 50.5772 11.5545C85.7049 -8.72508 122.018 0.676719 155.963 16.8746C185.301 30.8716 214.343 48.346 242.818 64.1624L243.831 64.7228L244.822 65.3185C251.501 69.324 258.277 73.3089 265.09 77.3055C243.408 90.029 221.365 102.885 200.98 116.893C197.775 119.094 194.624 121.354 191.546 123.681C180.233 117.348 168.93 110.989 157.6 104.686C146.183 98.351 134.612 91.9569 122.825 86.3346C115.991 83.0775 96.6942 73.8018 89.0618 78.2064C81.4294 82.6109 79.8126 103.962 79.2199 111.512C78.1987 124.535 77.9493 137.748 77.7262 150.806C77.4152 169.076 77.2743 187.348 76.9721 205.389C77.2743 223.658 77.4152 241.931 77.7262 260.2C77.9493 273.259 78.1987 286.475 79.2199 299.495C79.8126 307.039 81.4294 328.393 89.0618 332.8C96.6942 337.208 115.994 327.932 122.825 324.669C134.612 319.047 146.183 312.653 157.6 306.317C173.578 297.453 189.471 288.438 205.246 279.676C220.919 270.28 236.671 261.025 252.337 251.62C263.532 244.898 274.853 238.075 285.619 230.678C291.858 226.39 309.54 214.315 309.54 205.5C309.54 196.686 291.858 184.61 285.619 180.323C278.938 175.734 272.045 171.362 265.093 167.098C269.339 164.492 273.603 161.931 277.849 159.383C293.513 149.979 309.268 140.721 324.741 131.439C329.38 128.863 334.01 126.275 338.638 123.681C365.356 143.866 386.504 169.143 386.504 205.5C386.504 246.06 360.203 272.81 329.204 294.107C302.413 312.515 272.761 328.93 244.825 345.682L243.834 346.275L242.821 346.839C214.346 362.658 185.304 380.129 155.966 394.126C122.021 410.321 85.7078 419.726 50.5802 399.446C15.4555 379.167 5.44037 343.015 2.49424 305.519C-0.0528189 273.115 0.557535 239.225 0.0176064 206.657L0 205.497L0.014672 204.344Z" fill="white"/></mask>
+        <g mask="url(#fm0)"><rect x="-0.0556641" y="-8.737" width="386.557" height="428.454" fill="url(#fg0)"/></g>
+        <mask id="fm1" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="143" y="0" width="388" height="412"><path fill-rule="evenodd" clip-rule="evenodd" d="M530.171 204.345C529.631 171.776 530.244 137.89 527.697 105.482C524.751 67.9865 514.736 31.8348 479.608 11.5552C444.483 -8.72441 408.17 0.67739 374.222 16.8753C344.884 30.8723 315.843 48.3466 287.367 64.163L286.355 64.7235L285.363 65.3192C257.425 82.0687 227.776 98.4867 200.984 116.894C169.986 138.192 143.685 164.942 143.685 205.501C143.685 241.858 164.83 267.126 191.55 287.321C196.125 284.756 200.694 282.206 205.248 279.674C220.921 270.278 236.673 261.023 252.339 251.618C256.585 249.068 260.849 246.506 265.095 243.901C258.147 239.637 251.251 235.268 244.569 230.675C238.331 226.388 220.648 214.313 220.648 205.498C220.648 196.683 238.331 184.608 244.569 180.321C255.332 172.923 266.653 166.101 277.851 159.381C293.515 149.976 309.27 140.718 324.743 131.437C340.714 122.563 356.61 113.549 372.588 104.684C384.006 98.3487 395.576 91.9547 407.363 86.3324C414.198 83.0752 433.494 73.7996 441.127 78.2041C448.759 82.6086 450.376 103.959 450.969 111.509C451.99 124.532 452.239 137.746 452.462 150.804C452.773 169.074 452.914 187.346 453.216 205.387C452.914 223.656 452.773 241.929 452.462 260.198C452.239 273.256 451.99 286.473 450.969 299.493C450.373 307.037 448.759 328.391 441.127 332.798C433.494 337.206 414.195 327.93 407.363 324.667C395.576 319.045 384.006 312.651 372.588 306.315C361.223 300.003 349.905 293.627 338.643 287.321C335.562 289.648 332.41 291.907 329.209 294.108C308.823 308.117 286.78 320.97 265.098 333.696C271.912 337.693 278.687 341.681 285.366 345.683L286.358 346.276L287.37 346.839C315.846 362.658 344.887 380.13 374.225 394.127C408.17 410.322 444.483 419.727 479.611 399.447C514.739 379.167 524.754 343.016 527.7 305.52C530.247 273.115 529.637 239.226 530.174 206.657L530.191 205.498L530.171 204.345Z" fill="white"/></mask>
+        <g mask="url(#fm1)"><rect x="143.699" y="-8.73669" width="386.557" height="428.454" fill="url(#fg1)"/></g>
+        <defs>
+          <linearGradient id="fg0" x1="400.464" y1="459.917" x2="400.464" y2="0.508672" gradientUnits="userSpaceOnUse"><stop stop-color="#0287D0"/><stop offset="0.45" stop-color="#8A5FEE"/><stop offset="1" stop-color="#E05EC8"/></linearGradient>
+          <linearGradient id="fg1" x1="545.187" y1="461.766" x2="545.187" y2="0.215248" gradientUnits="userSpaceOnUse"><stop stop-color="#BE43CC"/><stop offset="0.49" stop-color="#FF5496"/><stop offset="1" stop-color="#FFBB33"/></linearGradient>
+        </defs>
+      </svg>
+      <p class="footer-tagline">Adaptive Human Security.<br>Copenhagen, Denmark.</p>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-label">Product</span>
+      <a href="#">Phishing Simulations</a>
+      <a href="#">Adaptive Training</a>
+      <a href="#">Risk Intelligence</a>
+      <a href="#">Threat & Exposure</a>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-label">Company</span>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+      <a href="#">Privacy policy</a>
+      <a href="#">Terms of service</a>
+    </div>
+    <div class="footer-socials">
+      <a href="#" aria-label="LinkedIn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
+      <a href="#" aria-label="X"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.736-8.835L1.254 2.25H8.08l4.259 5.63 5.905-5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Moxso. All rights reserved.</span>
+    <span>Made in Copenhagen</span>
+  </div>
+</footer>
+
+<script>
+  const navList = document.getElementById('nav-links');
+  const mobileMenu = document.getElementById('mobile-menu');
+  document.querySelectorAll('section[data-nav-label]').forEach(section => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + section.id;
+    a.textContent = section.getAttribute('data-nav-label');
+    a.className = 'nav-link';
+    li.appendChild(a);
+    navList.appendChild(li);
+    const ma = document.createElement('a');
+    ma.href = '#' + section.id;
+    ma.textContent = section.getAttribute('data-nav-label');
+    ma.addEventListener('click', () => mobileMenu.classList.remove('open'));
+    mobileMenu.appendChild(ma);
+  });
+  document.getElementById('hamburger').addEventListener('click', () => mobileMenu.classList.toggle('open'));
+  document.getElementById('mobile-close').addEventListener('click', () => mobileMenu.classList.remove('open'));
+</script>
+</body>
+</html>
